@@ -1,0 +1,4 @@
+interface:
+  display_name: "巴巴快巴后台原型"
+  short_description: "遵循巴巴快巴后台规范，直接生成、修改和检查可交互的管理后台原型"
+  default_prompt: "用 $bababus-admin-prototype 做一个能查询订单、点开详情和演示批量操作的后台原型。"

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>订单管理 · 巴巴快巴</title>
+  <link rel="icon" href="brand.png">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="prototype.css">
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-orders" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <header class="navbar">
+    <div class="brand"><img src="brand.png" alt=""><strong>巴巴快巴</strong></div>
+    <nav aria-label="一级导航"><span class="nav-current" aria-current="true">票务管理</span></nav>
+    <span class="demo-account"><span class="avatar" aria-hidden="true">演</span>演示数据</span>
+  </header>
+  <div class="workspace" id="workspace">
+    <aside class="sidebar" aria-label="功能区">
+      <nav aria-label="功能导航">
+        <button type="button" class="sidebar-item" id="nav-orders" aria-current="page" title="订单管理">
+          <svg class="icon" aria-hidden="true"><use href="#i-orders"/></svg><span>订单管理</span>
+        </button>
+      </nav>
+    </aside>
+    <div class="main-column">
+      <div class="breadcrumb">
+        <button class="icon-button" id="toggle-sidebar" type="button" aria-label="收起侧栏" aria-expanded="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <nav aria-label="面包屑"><span>票务管理</span><span aria-hidden="true">/</span><strong id="current-crumb" aria-current="page">订单管理</strong></nav>
+      </div>
+      <nav class="page-tabs" aria-label="已打开页面">
+        <div class="page-tab"><span id="current-tab">订单管理</span><button class="icon-button tab-close" id="close-tab" type="button" aria-label="关闭订单管理页签"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      </nav>
+      <main class="content" id="orders" aria-labelledby="orders-title">
+        <h1 id="orders-title">订单管理</h1>
+        <form id="filter-form" class="filter-card" aria-label="查询订单">
+          <div class="filter-field"><label for="query">订单号</label><input id="query" name="query" placeholder="输入订单号" autocomplete="off"></div>
+          <div class="filter-field"><label for="status">订单状态</label><select id="status" name="status"><option value="">全部状态</option></select></div>
+          <div class="filter-actions"><button class="button primary" type="submit">查询</button><button class="button" id="reset-filter" type="button">重置</button></div>
+        </form>
+        <section class="table-card" aria-label="订单列表">
+          <div class="batch-bar" id="batch-bar" hidden>
+            <strong id="selected-count" aria-live="polite"></strong>
+            <button type="button" class="button text-primary" id="clear-selection">清空选择</button>
+            <button type="button" class="button danger-outline" id="batch-close" aria-describedby="batch-hint">批量关闭</button>
+            <span id="batch-hint" class="muted">适用于待处理订单</span>
+          </div>
+          <div class="table-scroll" id="table-scroll">
+            <table id="order-table"><caption class="sr-only">订单列表</caption><colgroup></colgroup><thead></thead><tbody></tbody></table>
+          </div>
+          <div id="empty-state" class="empty-state" hidden>
+            <svg class="empty-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <h2 id="empty-title">没有符合条件的订单</h2>
+            <p id="empty-description">试试其他订单号或状态。</p>
+            <button type="button" class="button" id="empty-reset">清空筛选</button>
+          </div>
+          <div class="pagination" id="pagination">
+            <span id="total-count" aria-live="polite"></span>
+            <div class="page-controls" id="page-controls">
+              <button type="button" class="button" id="previous-page">上一页</button>
+              <div class="page-numbers" id="page-numbers"></div>
+              <button type="button" class="button" id="next-page">下一页</button>
+              <label class="sr-only" for="page-size">每页条数</label>
+              <select id="page-size"></select>
+            </div>
+          </div>
+        </section>
+      </main>
+      <main class="content" id="home" aria-labelledby="home-title" hidden>
+        <h1 id="home-title">首页</h1>
+        <section class="home-card"><h2>票务管理</h2><button class="button primary" id="open-orders" type="button">打开订单管理</button></section>
+      </main>
+    </div>
+  </div>
+  <dialog class="drawer" id="order-drawer" aria-labelledby="drawer-title">
+    <form id="order-form" class="drawer-form" novalidate>
+      <header class="dialog-header"><h2 id="drawer-title"></h2><button type="button" class="icon-button" id="close-drawer" aria-label="关闭抽屉"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+      <div class="drawer-body">
+        <dl class="order-details" id="order-details"></dl>
+        <div class="edit-fields" id="edit-fields" hidden>
+          <div class="form-field"><label for="contact">联系人 <span aria-hidden="true">*</span></label><input id="contact" required maxlength="24" autocomplete="off" aria-describedby="contact-error"><p class="field-error" id="contact-error" hidden>请输入联系人姓名。</p></div>
+          <div class="form-field"><label for="note">备注</label><textarea id="note" rows="3" maxlength="150"></textarea></div>
+        </div>
+      </div>
+      <footer class="dialog-footer" id="drawer-footer"><button class="button" type="button" id="cancel-edit">取消</button><button class="button primary" type="submit">保存</button></footer>
+    </form>
+  </dialog>
+  <dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <header class="dialog-header"><h2 id="confirm-title"></h2><button type="button" class="icon-button" id="close-confirm" aria-label="关闭确认框"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <p class="modal-body" id="confirm-message"></p>
+    <footer class="dialog-footer"><button class="button" type="button" id="cancel-confirm" autofocus>取消</button><button class="button solid-danger" type="button" id="accept-confirm"></button></footer>
+  </dialog>
+  <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" aria-hidden="true" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="toast-message"></span></div>
+</body>
+</html>
